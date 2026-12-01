@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/alizahid/react-native-jet-markdown/compare/v1.5.0...v1.5.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* parse reddit spoilers that open a list item ([43c9cc2](https://github.com/alizahid/react-native-jet-markdown/commit/43c9cc21aa776e342ab9451cd47417f304dc6948))
+
 # [1.5.0](https://github.com/alizahid/react-native-jet-markdown/compare/v1.4.0...v1.5.0) (2026-11-10)
 
 
