@@ -37,6 +37,9 @@ Inline \`const x = 42\` code. Water is H~2~O, area is x^2^ and reddit^style sup 
 
 Both ||discord style|| and >!reddit style!< parse already.
 
+* >!spoiler opening a bullet item!<
+1. >!spoiler opening a numbered item!<
+
 ---
 
 ## Blocks

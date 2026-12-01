@@ -26,6 +26,30 @@ bool isFenceLine(const std::string& s, size_t lineStart, size_t lineEnd) {
   return run >= 3;
 }
 
+// Returns the index just past a list marker ("-", "*", "+", "1.", "1)") and
+// its following whitespace, or npos if s[i] does not open a list item. 5+
+// spaces after the marker means indented code, so that is rejected too.
+size_t skipListMarker(const std::string& s, size_t i, size_t lineEnd) {
+  size_t j = i;
+  if (j < lineEnd && (s[j] == '-' || s[j] == '*' || s[j] == '+')) {
+    j++;
+  } else {
+    while (j < lineEnd && j - i < 9 && s[j] >= '0' && s[j] <= '9') {
+      j++;
+    }
+    if (j == i || j >= lineEnd || (s[j] != '.' && s[j] != ')')) {
+      return std::string::npos;
+    }
+    j++;
+  }
+  size_t spaces = 0;
+  while (j < lineEnd && (s[j] == ' ' || s[j] == '\t')) {
+    spaces += s[j] == '\t' ? 4 : 1;
+    j++;
+  }
+  return spaces == 0 || spaces > 4 ? std::string::npos : j;
+}
+
 // md4c strips backslashes before the inline-extension scanner runs, so an
 // escaped extension delimiter (\| \^ \~) would be re-assembled and re-trigger
 // spoilers/sup/sub. Rewrite them to entity forms here, where the backslash is
@@ -147,20 +171,30 @@ std::string preprocessMarkdown(const std::string& input) {
         i++;
       }
       bool escaped = false;
-      if (spaces < 4) {
-        // Walk any blockquote markers; escape the ">" that opens ">!".
+      // 4+ spaces is indented code, unless a list marker follows (a nested
+      // list item).
+      if (spaces < 4 || skipListMarker(input, i, lineEnd) != std::string::npos) {
+        // Walk any blockquote and list markers; escape the ">" that opens
+        // ">!".
         size_t j = i;
-        while (j < lineEnd && input[j] == '>') {
-          if (j + 1 < lineEnd && input[j + 1] == '!') {
-            out.append(input, pos, j - pos);
-            out.push_back('\\');
-            appendWithEscapeRewrite(input, j, lineEnd, out);
-            escaped = true;
-            break;
-          }
-          j++;
-          if (j < lineEnd && input[j] == ' ') {
+        while (j < lineEnd) {
+          if (input[j] == '>') {
+            if (j + 1 < lineEnd && input[j + 1] == '!') {
+              out.append(input, pos, j - pos);
+              out.push_back('\\');
+              appendWithEscapeRewrite(input, j, lineEnd, out);
+              escaped = true;
+              break;
+            }
             j++;
+            if (j < lineEnd && input[j] == ' ') {
+              j++;
+            }
+            continue;
+          }
+          j = skipListMarker(input, j, lineEnd);
+          if (j == std::string::npos) {
+            break;
           }
         }
       }

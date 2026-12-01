@@ -187,6 +187,15 @@ int main() {
       ">!secret!< after",
       R"({"type":"document","children":[{"type":"paragraph","children":[{"type":"spoiler","children":[{"type":"text","text":"secret"}]},{"type":"text","text":" after"}]}]})");
 
+  expectAst(
+      "reddit spoiler opening a list item",
+      "* >!secret!<\n1. >!two!<",
+      R"({"type":"document","children":[{"type":"list","ordered":false,"children":[{"type":"listItem","children":[{"type":"spoiler","children":[{"type":"text","text":"secret"}]}]}]},{"type":"list","ordered":true,"children":[{"type":"listItem","children":[{"type":"spoiler","children":[{"type":"text","text":"two"}]}]}]}]})");
+
+  expectNotContains("reddit spoiler in nested list item", "- a\n    - >!b!<", R"("type":"blockQuote")");
+
+  expectNotContains("reddit spoiler in quoted list item", "> - >!b!<", R"("type":"listItem","children":[{"type":"blockQuote")");
+
   expectContains(
       "spoiler inside blockquote",
       "> before >!secret!< after",
